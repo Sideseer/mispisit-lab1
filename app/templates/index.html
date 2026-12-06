@@ -11,6 +11,50 @@
         <a class="btn btn-outline-light btn-lg" href="/notifications">Уведомления</a>
     </div>
 </section>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 text-center">
+            <div class="card-body">
+                <p class="display-6 fw-bold mb-0">{{ stats.total }}</p>
+                <p class="text-secondary mb-0">заказов в ленте</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 text-center">
+            <div class="card-body">
+                <p class="display-6 fw-bold mb-0">{{ stats.urgent }}</p>
+                <p class="text-secondary mb-0">из них срочных</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 text-center">
+            <div class="card-body">
+                <p class="display-6 fw-bold mb-0">{{ unread_count }}</p>
+                <p class="text-secondary mb-0">новых уведомлений</p>
+            </div>
+        </div>
+    </div>
+</div>
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5">Последние заказы</h2>
+        {% if not latest %}
+        <p class="text-secondary mb-0">Заказов пока нет. Первый заказ публикует грузоотправитель или брокер.</p>
+        {% else %}
+        <ul class="list-unstyled mb-0">
+            {% for o in latest %}
+            <li class="py-1">
+                <a href="/orders/{{ o.id }}">№ {{ o.id }}: {{ o.city_from }} → {{ o.city_to }}</a>,
+                {{ o.title }}, {{ '%g'|format(o.weight) }} т, {{ "{:,}".format(o.price).replace(",", " ") }} руб.
+                {% if o.urgency == 'Срочный' %}<span class="badge text-bg-danger">Срочный</span>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</section>
 <div class="row g-3">
     <div class="col-md-4">
         <a class="card h-100 text-decoration-none gp-action" href="/orders">
