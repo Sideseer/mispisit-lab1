@@ -1,4 +1,4 @@
-"""ГрузоПоиск: рабочая версия 0.0.6.
+"""ГрузоПоиск: финальная версия прототипа 0.0.7.
 
 Здесь создаётся приложение FastAPI, подключаются статика, шаблоны
 и маршруты трёх функций из папки routers. При старте приложение
@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import APP_NAME, APP_VERSION, BASE_DIR, ROLES
 from app.migrate import upgrade_db
+from app import storage
 from app.routers import errors, notifications, orders
 from app.templating import render
 
@@ -34,8 +35,13 @@ app.include_router(errors.router)
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
-    """Главная: название продукта и переходы к действиям."""
-    return render(request, "index.html")
+    """Главная: название продукта, сводка по ленте (версия 0.0.7) и переходы к действиям."""
+    orders_all = storage.load_orders()
+    stats = {
+        "total": len(orders_all),
+        "urgent": sum(1 for o in orders_all if o["urgency"] == "Срочный"),
+    }
+    return render(request, "index.html", {"stats": stats, "latest": orders_all[:3]})
 
 
 @app.post("/role")

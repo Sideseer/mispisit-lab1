@@ -8,7 +8,7 @@
 {% if created %}
 <div class="alert alert-success" role="alert">Заказ № {{ created }} опубликован. Водители уже видят его в ленте.</div>
 {% endif %}
-{% if not orders %}
+{% if not total %}
 <div class="card border-0 shadow-sm">
     <div class="card-body text-center py-5 px-4">
         <h2 class="h4">Заказов пока нет</h2>
@@ -17,7 +17,50 @@
     </div>
 </div>
 {% else %}
-<p class="text-secondary">Найдено заказов: {{ orders|length }}</p>
+<form class="card border-0 shadow-sm mb-3" method="get" action="/orders">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="city_from">Город откуда</label>
+                <input class="form-control" id="city_from" name="city_from" value="{{ filters.city_from }}" placeholder="Ульяновск">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="city_to">Город куда</label>
+                <input class="form-control" id="city_to" name="city_to" value="{{ filters.city_to }}" placeholder="Самара">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="body_type">Тип кузова</label>
+                <select class="form-select" id="body_type" name="body_type">
+                    <option value="">любой</option>
+                    {% for t in body_types %}
+                    <option value="{{ t }}" {{ 'selected' if t == filters.body_type }}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="max_price">Стоимость до, руб.</label>
+                <input class="form-control" id="max_price" name="max_price" value="{{ filters.max_price }}" placeholder="50000" inputmode="numeric">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-warning" type="submit">Найти</button>
+                <a class="btn btn-outline-secondary" href="/orders">Сбросить</a>
+            </div>
+        </div>
+    </div>
+</form>
+{% for e in filter_errors %}
+<div class="alert alert-warning" role="alert">{{ e }} Это условие не применено.</div>
+{% endfor %}
+{% if not orders %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5 px-4">
+        <h2 class="h4">По этим условиям заказов нет</h2>
+        <p class="text-secondary mb-4">Всего в ленте заказов: {{ total }}. Измените условия поиска или сбросьте их.</p>
+        <a class="btn btn-warning" href="/orders">Сбросить условия</a>
+    </div>
+</div>
+{% else %}
+<p class="text-secondary">Найдено заказов: {{ orders|length }} из {{ total }}</p>
 <div class="card border-0 shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -55,5 +98,6 @@
     </div>
 </div>
 <p class="text-secondary mt-3 mb-0">Нажмите на маршрут, чтобы открыть карточку заказа.</p>
+{% endif %}
 {% endif %}
 {% endblock %}
