@@ -20,15 +20,15 @@
 <form class="card border-0 shadow-sm mb-3" method="get" action="/orders">
     <div class="card-body">
         <div class="row g-2 align-items-end">
-            <div class="col-md-3">
+            <div class="col-12 col-sm-6 col-lg">
                 <label class="form-label" for="city_from">Город откуда</label>
                 <input class="form-control" id="city_from" name="city_from" value="{{ filters.city_from }}" placeholder="Ульяновск">
             </div>
-            <div class="col-md-3">
+            <div class="col-12 col-sm-6 col-lg">
                 <label class="form-label" for="city_to">Город куда</label>
                 <input class="form-control" id="city_to" name="city_to" value="{{ filters.city_to }}" placeholder="Самара">
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-sm-6 col-lg">
                 <label class="form-label" for="body_type">Тип кузова</label>
                 <select class="form-select" id="body_type" name="body_type">
                     <option value="">любой</option>
@@ -37,13 +37,15 @@
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-sm-6 col-lg">
                 <label class="form-label" for="max_price">Стоимость до, руб.</label>
                 <input class="form-control" id="max_price" name="max_price" value="{{ filters.max_price }}" placeholder="50000" inputmode="numeric">
             </div>
-            <div class="col-md-2 d-flex gap-2">
-                <button class="btn btn-warning" type="submit">Найти</button>
-                <a class="btn btn-outline-secondary" href="/orders">Сбросить</a>
+            <div class="col-12 col-lg-auto">
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-warning" type="submit">Найти</button>
+                    <a class="btn btn-outline-secondary" href="/orders">Сбросить</a>
+                </div>
             </div>
         </div>
     </div>
@@ -61,9 +63,9 @@
 </div>
 {% else %}
 <p class="text-secondary">Найдено заказов: {{ orders|length }} из {{ total }}</p>
-<div class="card border-0 shadow-sm">
+<div class="card border-0 shadow-sm gp-table-card">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 gp-orders-table">
             <thead class="table-light">
             <tr>
                 <th>№</th>
@@ -71,11 +73,11 @@
                 <th>Груз</th>
                 <th class="text-nowrap">Масса, т</th>
                 <th>Кузов</th>
-                <th class="text-nowrap">Стоимость, руб.</th>
-                <th>Загрузка</th>
-                <th>Срочность</th>
-                <th>Источник</th>
-                <th>Статус</th>
+                <th>Стоимость, руб.</th>
+                <th class="text-nowrap">Загрузка</th>
+                <th class="text-nowrap">Срочность</th>
+                <th class="text-nowrap">Источник</th>
+                <th class="text-nowrap">Статус</th>
             </tr>
             </thead>
             <tbody>
@@ -88,9 +90,9 @@
                 <td>{{ o.body_type or 'любой' }}</td>
                 <td class="text-nowrap">{{ "{:,}".format(o.price).replace(",", " ") }}</td>
                 <td class="text-nowrap">{{ o.load_date.strftime('%d.%m.%Y') }}</td>
-                <td><span class="badge {{ 'text-bg-danger' if o.urgency == 'Срочный' else 'text-bg-light border' }}">{{ o.urgency }}</span></td>
-                <td><span class="badge text-bg-secondary">{{ o.source_name }}</span></td>
-                <td><span class="badge text-bg-success">{{ o.status }}</span></td>
+                <td class="text-nowrap"><span class="badge {{ 'text-bg-danger' if o.urgency == 'Срочный' else 'text-bg-light border' }}">{{ o.urgency }}</span></td>
+                <td class="text-nowrap"><span class="badge text-bg-secondary">{{ o.source_name }}</span></td>
+                <td class="text-nowrap"><span class="badge text-bg-success">{{ o.status }}</span></td>
             </tr>
             {% endfor %}
             </tbody>
