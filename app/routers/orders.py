@@ -1,4 +1,5 @@
 """Функции 1 и 2: публикация заказа (FR-09) и просмотр заказов (FR-06: список и карточка).
+С версии 0.0.7 в списке есть поиск по условиям (FR-05): города, тип кузова, предельная стоимость.
 
 Названия полей совпадают с ER-диаграммой ЛР5 3 курса: title, city_from, city_to,
 weight, volume, body_type, price, payment_type, contacts.
@@ -58,6 +59,48 @@ def today():
     return datetime.now(LOCAL_TZ).date()
 
 
+# Условия поиска в ленте заказов (FR-05). Приходят в адресе: /orders?city_from=...
+FILTER_FIELDS = ["city_from", "city_to", "body_type", "max_price"]
+
+
+def read_filters(params) -> dict:
+    """Условия поиска из адреса страницы. Лишние пробелы убираем."""
+    return {key: params.get(key, "").strip() for key in FILTER_FIELDS}
+
+
+def price_is_valid(text: str) -> bool:
+    """Предельная стоимость: целое число из цифр, не длиннее 10 знаков."""
+    return text.isascii() and text.isdigit() and len(text) <= 10
+
+
+def check_filters(filters: dict) -> list[str]:
+    """Проверка условий поиска. Ошибочное условие не применяется, а причина показывается."""
+    errors = []
+    if filters["body_type"] and filters["body_type"] not in BODY_TYPES:
+        errors.append("Тип кузова нужно выбрать из списка.")
+    if filters["max_price"] and not price_is_valid(filters["max_price"]):
+        errors.append("Предельную стоимость нужно указать целым числом в рублях.")
+    return errors
+
+
+def filter_orders(orders: list[dict], filters: dict) -> list[dict]:
+    """Оставить заказы, подходящие под условия. Пустое условие ничего не отсекает."""
+    result = []
+    for order in orders:
+        if filters["city_from"] and filters["city_from"].lower() not in order["city_from"].lower():
+            continue
+        if filters["city_to"] and filters["city_to"].lower() not in order["city_to"].lower():
+            continue
+        if (filters["body_type"] and filters["body_type"] in BODY_TYPES
+                and order["body_type"] != filters["body_type"]):
+            continue
+        if (filters["max_price"] and price_is_valid(filters["max_price"])
+                and order["price"] > int(filters["max_price"])):
+            continue
+        result.append(order)
+    return result
+
+
 def form_context(form: dict) -> dict:
     return {"form": form, "today": today().isoformat(),
             "body_types": BODY_TYPES, "payment_types": PAYMENT_TYPES,
@@ -66,10 +109,18 @@ def form_context(form: dict) -> dict:
 
 @router.get("", response_class=HTMLResponse)
 def orders_list(request: Request):
-    """Функция 2. Просмотр: лента заказов, новые сверху."""
-    orders = storage.load_orders()
+    """Функция 2. Просмотр: лента заказов, новые сверху, с поиском по условиям."""
+    all_orders = storage.load_orders()
+    filters = read_filters(request.query_params)
     created = request.query_params.get("created")
-    return render(request, "orders/list.html", {"orders": orders, "created": created})
+    return render(request, "orders/list.html", {
+        "orders": filter_orders(all_orders, filters),
+        "total": len(all_orders),
+        "filters": filters,
+        "filter_errors": check_filters(filters),
+        "body_types": BODY_TYPES,
+        "created": created,
+    })
 
 
 @router.get("/new", response_class=HTMLResponse)

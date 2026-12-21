@@ -57,3 +57,35 @@ body {
     --bs-btn-active-bg: #d97706;
     --bs-btn-active-border-color: #d97706;
 }
+
+/* Карточка таблицы обрезает содержимое по скруглённым углам,
+   горизонтальная прокрутка остаётся внутри .table-responsive. */
+.gp-table-card {
+    overflow: hidden;
+}
+
+.gp-table-card .table-responsive {
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.gp-table-card .table-responsive::-webkit-scrollbar {
+    height: 8px;
+}
+
+.gp-table-card .table-responsive::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+/* На средних окнах таблица чуть компактнее, чтобы столбцы не обрезались без нужды. */
+@media (max-width: 1199.98px) {
+    .gp-orders-table {
+        font-size: 0.9375rem;
+    }
+
+    .gp-orders-table > :not(caption) > * > * {
+        padding-left: 0.35rem;
+        padding-right: 0.35rem;
+    }
+}
